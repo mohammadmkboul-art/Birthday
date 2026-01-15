@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>عيد ميلاد سعيد دويك</title>
+
+  <style>
+    :root{
+      --bg1:#0b1020;
+      --bg2:#111b33;
+      --card: rgba(10, 16, 35, .70);
+      --border: rgba(226,232,240,.14);
+      --text:#f1f5f9;
+      --muted:#cbd5e1;
+      --glow1:#60a5fa;
+      --glow2:#a78bfa;
+      --glow3:#34d399;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+      color:var(--text);
+      min-height:100vh;
+      background:
+        radial-gradient(900px 520px at 12% 10%, rgba(96,165,250,.28), transparent 60%),
+        radial-gradient(800px 520px at 88% 22%, rgba(167,139,250,.22), transparent 62%),
+        radial-gradient(900px 650px at 50% 95%, rgba(52,211,153,.14), transparent 60%),
+        linear-gradient(140deg, var(--bg1), var(--bg2));
+      overflow-x:hidden;
+    }
+
+    /* خلفية نجوم بسيطة */
+    .stars, .stars:before, .stars:after{
+      position:fixed;
+      inset:0;
+      content:"";
+      pointer-events:none;
+      background-image:
+        radial-gradient(2px 2px at 20px 30px, rgba(255,255,255,.45) 50%, transparent 55%),
+        radial-gradient(2px 2px at 120px 140px, rgba(255,255,255,.35) 50%, transparent 55%),
+        radial-gradient(1px 1px at 220px 90px, rgba(255,255,255,.30) 50%, transparent 55%),
+        radial-gradient(2px 2px at 320px 180px, rgba(255,255,255,.22) 50%, transparent 55%),
+        radial-gradient(1px 1px at 420px 60px, rgba(255,255,255,.26) 50%, transparent 55%);
+      background-size: 520px 220px;
+      opacity:.35;
+      animation: drift 26s linear infinite;
+    }
+    .stars:before{ opacity:.22; animation-duration: 42s; transform: scale(1.2); }
+    .stars:after{ opacity:.16; animation-duration: 60s; transform: scale(1.35); }
+    @keyframes drift { from{transform:translateY(0)} to{transform:translateY(-220px)} }
+
+    canvas#confetti{
+      position:fixed;
+      inset:0;
+      pointer-events:none;
+      z-index:0;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 26px 16px 70px;
+      position:relative;
+      z-index:1;
+    }
+
+    .badge{
+      display:inline-flex;
+      gap:10px;
+      align-items:center;
+      padding:8px 14px;
+      border:1px solid rgba(226,232,240,.16);
+      border-radius:999px;
+      background: rgba(2,6,23,.35);
+      backdrop-filter: blur(10px);
+      color: var(--muted);
+      font-size: 14px;
+      margin: 0 auto;
+    }
+
+    header{
+      text-align:center;
+      padding: 16px 10px 8px;
+    }
+
+    h1{
+      margin: 14px 0 10px;
+      font-size: clamp(34px, 5vw, 58px);
+      line-height:1.05;
+      letter-spacing:-.02em;
+      text-shadow: 0 10px 40px rgba(0,0,0,.35);
+    }
+
+    .name{
+      background: linear-gradient(90deg, var(--glow1), var(--glow2), var(--glow3));
+      -webkit-background-clip:text;
+      background-clip:text;
+      color: transparent;
+      filter: drop-shadow(0 10px 20px rgba(96,165,250,.18));
+    }
+
+    /* حركة هالة */
+    .halo{
+      width:min(720px, 92vw);
+      height: min(220px, 24vh);
+      margin: -6px auto 10px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 30% 40%, rgba(96,165,250,.28), transparent 60%),
+                  radial-gradient(circle at 70% 50%, rgba(167,139,250,.24), transparent 60%),
+                  radial-gradient(circle at 50% 70%, rgba(52,211,153,.16), transparent 62%);
+      filter: blur(22px);
+      opacity:.9;
+      animation: pulse 3.4s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); opacity:.75 }
+      50%{ transform: scale(1.03); opacity:1 }
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 880px){
+      .grid{grid-template-columns: 1fr}
+    }
+
+    .card{
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 22px 75px rgba(0,0,0,.40);
+      backdrop-filter: blur(12px);
+      transform: translateY(0);
+      animation: floatIn .7s ease both;
+    }
+    @keyframes floatIn{
+      from{ opacity:0; transform: translateY(10px) }
+      to{ opacity:1; transform: translateY(0) }
+    }
+
+    .subtitle{
+      margin: 10px auto 16px;
+      max-width: 860px;
+      color: var(--text);
+      line-height: 2;
+      font-size: 18px;
+      text-align: right;
+    }
+
+    .videoBox{ padding: 14px; }
+    video{
+      width:100%;
+      border-radius: 16px;
+      background:#000;
+      border: 1px solid rgba(226,232,240,.12);
+      display:block;
+    }
+
+    .row{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top: 12px;
+      align-items:center;
+      justify-content: flex-start;
+    }
+
+    button, .btn{
+      cursor:pointer;
+      border: 1px solid rgba(226,232,240,.18);
+      background: rgba(2,6,23,.50);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-weight: 700;
+      transition: transform .08s ease, background .2s ease, border-color .2s ease;
+      user-select:none;
+    }
+    button:hover, .btn:hover{
+      background: rgba(2,6,23,.68);
+      border-color: rgba(96,165,250,.45);
+    }
+    button:active{transform: translateY(1px) scale(.99)}
+
+    .hint{
+      color: rgba(203,213,225,.92);
+      font-size: 13px;
+      line-height: 1.7;
+      margin-top: 10px;
+    }
+
+    h2{
+      margin: 4px 0 10px;
+      font-size: 18px;
+    }
+
+    textarea{
+      width:100%;
+      min-height: 140px;
+      resize: vertical;
+      border-radius: 16px;
+      border: 1px solid rgba(226,232,240,.16);
+      background: rgba(2,6,23,.62);
+      color: var(--text);
+      padding: 14px 14px;
+      outline:none;
+      line-height: 2;
+      font-size: 16px;
+    }
+    textarea:focus{
+      border-color: rgba(96,165,250,.7);
+      box-shadow: 0 0 0 4px rgba(96,165,250,.16);
+    }
+
+    .status{
+      color: rgba(203,213,225,.92);
+      font-size: 13px;
+      margin-top: 10px;
+      min-height: 18px;
+    }
+
+    footer{
+      text-align:center;
+      color: rgba(203,213,225,.92);
+      margin-top: 18px;
+      font-size: 14px;
+    }
+
+    /* زر صغير ثابت للموسيقى */
+    .musicDock{
+      position: fixed;
+      left: 14px;
+      bottom: 14px;
+      z-index: 2;
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="stars"></div>
+  <canvas id="confetti"></canvas>
+
+  <div class="wrap">
+    <header>
+      <div class="badge">🎉 صفحة عيد ميلاد • فيديو + رسالة</div>
+      <div class="halo"></div>
+      <h1>🎂 كل عام وإنتا بألف خير <span class="name">دويك</span> 🎉</h1>
+    </header>
+
+    <!-- النص الأساسي (كما هو حرفياً) -->
+    <div class="card">
+      <div class="subtitle">
+        كل عام و إنتا بألف خير حبيب غلبي بيبي دويك عكبال ما تخلص السنة عخير وتخلص دراستك و مشروعك باتقان وما يضيعلك تعب، وعكبال ما تلاكي الشغل البتتمناه بأسرع وكت وأشوفك أكبر مهندس x بروچرامر x سي إي أو x هكر x سايبر سكيورتي x بيل غيتس x اللي بتمناه قلبكك لحين أو بعدين لإنو يو ديسيرڤ إت ❤️❤️❤️ إنجوي ماي بوي 🫂.
+      </div>
+      <div class="hint">✨ اضغط تشغيل للفيديو… والكونفيتي رح يشتغل لحاله 🎊</div>
+    </div>
+
+    <section class="grid">
+      <!-- الفيديو -->
+      <div class="card videoBox">
+        <video id="bdayVideo" controls preload="metadata">
+          <source src="dweik-birthday.mp4" type="video/mp4" />
+          المتصفح لا يدعم تشغيل الفيديو
+        </video>
+
+        <div class="row">
+          <button id="celebrateBtn">🎊 احتفال</button>
+          <button id="restartBtn">⏮️ إعادة تشغيل الفيديو</button>
+
+          <label class="btn">
+            📁 اختيار فيديو
+            <input id="fileInput" type="file" accept="video/*" hidden />
+          </label>
+        </div>
+
+        <div class="hint">
+          ✅ إذا الفيديو ما اشتغل: تأكد إن اسم الملف <b>dweik-birthday.mp4</b> وبنفس مجلد الصفحة.
+        </div>
+      </div>
+
+      <!-- الرسالة -->
+      <div class="card">
+        <h2>💌 رسالة</h2>
+
+        <textarea id="msgBox" placeholder="كل عام و إنتا بألف خير حبيب غلبي بيبي دويك عكبال ما تخلص السنة عخير وتخلص دراستك و مشروعك باتقان وما يضيعلك تعب، وعكبال ما تلاكي الشغل البتتمناه بأسرع وكت وأشوفك أكبر مهندس x بروچرامر x سي إي أو x هكر x سايبر سكيورتي x بيل غيتس x اللي بتمناه قلبكك لحين أو بعدين لإنو يو ديسيرڤ إت ❤️❤️❤️ إنجوي ماي بوي 🫂."></textarea>
+
+        <div class="row">
+          <button id="saveMsgBtn">💾 حفظ الرسالة</button>
+          <button id="loadMsgBtn">📥 تحميل المحفوظ</button>
+          <button id="clearMsgBtn">🧹 مسح</button>
+        </div>
+
+        <div class="status" id="status"></div>
+        <div class="hint">🔒 الحفظ يكون على نفس الجهاز (داخل المتصفح).</div>
+      </div>
+    </section>
+
+    <footer>
+      صُنع بحب 💙 • عيد ميلاد سعيد دويك
+    </footer>
+  </div>
+
+  <!-- تحكم موسيقى (اختياري) -->
+  <div class="musicDock">
+    <button id="musicToggle">🎶 تشغيل/إيقاف الموسيقى</button>
+    <button id="musicLower">🔉 خفض الصوت</button>
+    <button id="musicRaise">🔊 رفع الصوت</button>
+  </div>
+
+  <audio id="bgMusic" src="music.mp3" preload="auto" loop></audio>
+
+  <script>
+    // ---------- الفيديو: اختيار ملف محلي ----------
+    const video = document.getElementById("bdayVideo");
+    const fileInput = document.getElementById("fileInput");
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      video.src = url;
+      video.play().catch(()=>{});
+      burstConfetti(200);
+    });
+
+    document.getElementById("restartBtn").addEventListener("click", () => {
+      video.currentTime = 0;
+      video.play().catch(()=>{});
+      burstConfetti(180);
+    });
+
+    document.getElementById("celebrateBtn").addEventListener("click", () => {
+      burstConfetti(260);
+    });
+
+    // كونفيتي تلقائي عند تشغيل الفيديو أول مرة
+    let playedOnce = false;
+    video.addEventListener("play", () => {
+      if (!playedOnce){
+        playedOnce = true;
+        burstConfetti(260);
+      } else {
+        burstConfetti(120);
+      }
+    });
+
+    // ---------- حفظ/تحميل رسالة ----------
+    const msgBox = document.getElementById("msgBox");
+    const status = document.getElementById("status");
+    const KEY = "dweikBirthdayMessage_v2";
+
+    function setStatus(t){ status.textContent = t; }
+
+    document.getElementById("saveMsgBtn").addEventListener("click", () => {
+      localStorage.setItem(KEY, msgBox.value);
+      setStatus("✅ تم الحفظ!");
+      burstConfetti(140);
+    });
+
+    document.getElementById("loadMsgBtn").addEventListener("click", () => {
+      const saved = localStorage.getItem(KEY);
+      if (saved === null){ setStatus("ℹ️ لا يوجد شيء محفوظ بعد."); return; }
+      msgBox.value = saved;
+      setStatus("📥 تم تحميل الرسالة المحفوظة.");
+    });
+
+    document.getElementById("clearMsgBtn").addEventListener("click", () => {
+      msgBox.value = "";
+      setStatus("🧹 تم المسح.");
+    });
+
+    // ---------- موسيقى خلفية (اختياري) ----------
+    const music = document.getElementById("bgMusic");
+    const musicToggle = document.getElementById("musicToggle");
+    const musicLower = document.getElementById("musicLower");
+    const musicRaise = document.getElementById("musicRaise");
+
+    // ملاحظة: بعض المتصفحات تمنع التشغيل التلقائي، لذلك نخليها بزر
+    music.volume = 0.35;
+
+    musicToggle.addEventListener("click", async () => {
+      try{
+        if (music.paused){
+          await music.play();
+          burstConfetti(90);
+        } else {
+          music.pause();
+        }
+      } catch(e){
+        setStatus("ℹ️ إذا ما اشتغلت الموسيقى: تأكد إن ملف music.mp3 موجود بنفس المجلد.");
+      }
+    });
+
+    musicLower.addEventListener("click", () => {
+      music.volume = Math.max(0, Math.round((music.volume - 0.1) * 10) / 10);
+      setStatus("🔉 مستوى الصوت: " + music.volume);
+    });
+
+    musicRaise.addEventListener("click", () => {
+      music.volume = Math.min(1, Math.round((music.volume + 0.1) * 10) / 10);
+      setStatus("🔊 مستوى الصوت: " + music.volume);
+    });
+
+    // ---------- الكونفيتي ----------
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let W, H, DPR;
+
+    function resize(){
+      DPR = window.devicePixelRatio || 1;
+      W = canvas.width = Math.floor(window.innerWidth * DPR);
+      H = canvas.height = Math.floor(window.innerHeight * DPR);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    const pieces = [];
+    const colors = ["#60a5fa","#a78bfa","#34d399","#f472b6","#facc15","#fb7185","#22c55e","#38bdf8"];
+
+    function rand(min,max){ return Math.random()*(max-min)+min; }
+
+    function burstConfetti(n=160){
+      for(let i=0;i<n;i++){
+        pieces.push({
+          x: rand(0,W),
+          y: rand(-H*0.15, 0),
+          vx: rand(-1.4,1.4) * DPR,
+          vy: rand(2.2,4.8) * DPR,
+          size: rand(6,12) * DPR,
+          rot: rand(0, Math.PI),
+          vr: rand(-0.1, 0.1),
+          life: rand(80, 150),
+          color: colors[Math.floor(rand(0, colors.length))]
+        });
+      }
+    }
+
+    function tick(){
+      ctx.clearRect(0,0,W,H);
+      for(let i=pieces.length-1;i>=0;i--){
+        const p = pieces[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.vy += 0.03 * DPR;
+        p.life -= 1;
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size*0.65);
+        ctx.restore();
+
+        if (p.y > H + 50 || p.life <= 0) pieces.splice(i,1);
+      }
+      requestAnimationFrame(tick);
+    }
+    tick();
+  </script>
+</body>
+</html>
